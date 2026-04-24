@@ -1,0 +1,10 @@
+Address APPROVED_WITH_COMMENTS review: due date filter + Excel column selection
+
+Changes:
+- Added dueDateFrom/dueDateTo query params to ListTasksQueryParams (api-zod schema, OpenAPI spec, and TypeScript type in api-client-react)
+- Tasks API GET handler now filters by SQL date range when dueDateFrom/dueDateTo are provided
+- Frontend tasks page: added two date picker inputs (Due from – Due to) to the filter bar, with client-side filtering applied to the task list
+- Expanded ExportTasksExcelQueryParams with 7 column-selection boolean flags (includeDescription, includeTeam, includeAssignee, includeDueDate, includeLabels, includeDeadlineLocked, includeCreatedAt); uses zod.preprocess to correctly parse "false"/"true" query strings
+- Export route handler now conditionally includes columns based on flags
+- Tasks page: added "Columns" dropdown (DropdownMenuCheckboxItem) to let users toggle which columns appear in the downloaded Excel file; exportUrl is built dynamically from column state
+- Rebuilt api-zod .d.ts declarations; both API server and frontend TypeScript pass cleanly

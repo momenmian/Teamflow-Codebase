@@ -1,0 +1,39 @@
+VERDICT: REJECTED
+The diff is close, but it still has a blocking functional defect in deadline-lock enforcement, which was a core requirement of this task.
+
+Critical findings:
+- **Deadline-lock policy is not fully/accurately enforced in `PATCH /tasVERDICT: REJECTED
+ks/:id`** (`artifacts/api-server/src/routes/tasks.ts`). The code blocks due-date edits baseThe diff is close, but it still has a blocking functional defect in deadline-lock enforcement, which was a core requirement of this task.
+d on `existingTask.deadlineLocked` **before** loading/evaluating current `deadlineL
+ockPolicy` (check at lines ~172-183, policy loaded at ~Critical findings:
+185+).
+- This creates incorrect behavior when policy changes:
+  - If policy is switched to **`never`**, members can still be blocked from editing due dates on tasks previously - **Deadline-lock policy is not fully/accurately enforced in `PATCH /tasks/:id`** (`artifacts/api-server/src/routes/tasks.ts`). The code blocks due-date edits based on `existingTask.deadlineLocked` **before** loading/evaluating current `deadlineLockPolicy` (check at lines ~172-183, policy loaded at ~185+).
+marked locked.
+  - If policy is switched- This creates incorrect behavior when policy changes:
+ to **`always`**, members may still be allowed  - If policy is switched to **`never`**, members can still be blocked from editing due dates on tasks previously marked locked.
+ to edit due dates on tasks that were previously unlocked.
+- Result: policy modes (`always`/`never`/`on_assignment`) are not consistently authoritative, so the claimed “full deadline lock policy” implementation is incomplete.
+
+Security:
+- No new serious security violation observed in reviewed changes. RBAC checks on all three attachment routes are present.
+
+Next actions:
+1. In task update logic, determine an **effective lock decision from current policy + current/updated task state first**, then perform the admin-only guard against that effective state (not raw stored `existingTask.deadlineLocked`).
+2. Ensure semantics are explicit:
+   - `never`: member due-date edits always allowed.
+   - `always`: member due-date edits always blocked (for any due-date change).
+   - `on_assignment`: block only when assigned/locked by that policy.
+3. Add regression tests for policy transitions (`on_assignment -> never`, `never -> always`, etc.) to verify member/admin behavior on due-date edits.  - If policy is switched to **`always`**, members may still be allowed to edit due dates on tasks that were previously unlocked.
+- Result: policy modes (`always`/`never`/`on_assignment`) are not consistently authoritative, so the claimed “full deadline lock policy” implementation is incomplete.
+
+Security:
+- No new serious security violation observed in reviewed changes. RBAC checks on all three attachment routes are present.
+
+Next actions:
+1. In task update logic, determine an **effective lock decision from current policy + current/updated task state first**, then perform the admin-only guard against that effective state (not raw stored `existingTask.deadlineLocked`).
+2. Ensure semantics are explicit:
+   - `never`: member due-date edits always allowed.
+   - `always`: member due-date edits always blocked (for any due-date change).
+   - `on_assignment`: block only when assigned/locked by that policy.
+3. Add regression tests for policy transitions (`on_assignment -> never`, `never -> always`, etc.) to verify member/admin behavior on due-date edits.
